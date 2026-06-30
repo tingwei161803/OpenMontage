@@ -116,6 +116,7 @@ Works with **Claude Code, Cursor, Copilot, Windsurf, Codex** — any AI coding a
 ### Prerequisites
 
 - **Python 3.10+** — [python.org](https://www.python.org/downloads/)
+- **uv** — [docs.astral.sh/uv](https://docs.astral.sh/uv/) (`brew install uv` / `curl -LsSf https://astral.sh/uv/install.sh | sh`). `make setup` uses uv to create an isolated `.venv` and install Python deps.
 - **FFmpeg** — `brew install ffmpeg` / `sudo apt install ffmpeg` / [ffmpeg.org](https://ffmpeg.org/download.html)
 - **Node.js 18+** — [nodejs.org](https://nodejs.org/)
 - **An AI coding assistant** — Claude Code, Cursor, Copilot, Windsurf, or Codex
@@ -142,7 +143,9 @@ Or if you want the real-footage path:
 
 That's it. The agent researches your topic with live web search, generates AI images, writes and narrates the script with voice direction, finds royalty-free background music automatically, burns in word-level subtitles, and renders the final video. Before you see anything, the system runs a multi-point self-review — ffprobe validation, frame sampling, audio level analysis, delivery promise verification, and subtitle checks. Every provider selection is scored across 7 dimensions with an auditable decision log. Every creative decision gets your approval.
 
-> **No `make`?** Run manually: `pip install -r requirements.txt && cd remotion-composer && npm install && cd .. && pip install piper-tts && cp .env.example .env`
+> **No `make`?** Run manually: `uv venv && uv pip install -r requirements.txt && cd remotion-composer && npm install && cd .. && uv pip install piper-tts && cp .env.example .env`. Then activate the env with `source .venv/bin/activate` (or prefix commands with `uv run`).
+>
+> **Prefer plain pip?** Override uv: `make setup PYTHON=python3` and swap `uv pip install` for `python3 -m pip install` — but on PEP 668 systems (Homebrew Python) you'll need a venv (`python3 -m venv .venv`) or `--break-system-packages` first.
 >
 > **Windows:** If `npm install` fails with `ERR_INVALID_ARG_TYPE`, use `npx --yes npm install` instead.
 
