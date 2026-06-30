@@ -116,8 +116,13 @@ class LocalDiffusion(BaseTool):
         guidance = inputs.get("guidance_scale", 7.5)
 
         try:
-            device = "cuda" if torch.cuda.is_available() else "cpu"
-            dtype = torch.float16 if device == "cuda" else torch.float32
+            if torch.cuda.is_available():
+                device, dtype = "cuda", torch.float16
+            elif torch.backends.mps.is_available():
+                # Apple Metal (MPS); float32 avoids MPS NaN/black-image issues
+                device, dtype = "mps", torch.float32
+            else:
+                device, dtype = "cpu", torch.float32
 
             pipe = StableDiffusionPipeline.from_pretrained(model_id, torch_dtype=dtype)
             pipe = pipe.to(device)
