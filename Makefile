@@ -1,18 +1,22 @@
-PYTHON ?= python3
+# uv manages the virtualenv and installs. PYTHON points at the venv interpreter
+# created by `uv venv`, so every target that RUNS code uses the isolated env.
+# Both are overridable, e.g. `make setup UV=uv PYTHON=python3` to opt out of uv.
+UV ?= uv
+PYTHON ?= .venv/bin/python
 
-.PHONY: setup install install-dev install-gpu test test-contracts lint clean preflight demo demo-list hyperframes-doctor hyperframes-warm
+.PHONY: setup venv install install-dev install-gpu test test-contracts lint clean preflight demo demo-list hyperframes-doctor hyperframes-warm
 
 # ---- One-command setup ----
 
-setup:
-	@echo "==> Installing Python dependencies..."
-	$(PYTHON) -m pip install -r requirements.txt
+setup: venv
+	@echo "==> Installing Python dependencies (uv)..."
+	$(UV) pip install -r requirements.txt
 	@echo ""
 	@echo "==> Installing Remotion composer..."
 	cd remotion-composer && npm install
 	@echo ""
 	@echo "==> Installing free offline TTS (Piper)..."
-	$(PYTHON) -m pip install piper-tts || echo "  [skip] piper-tts install failed — TTS will use cloud providers instead"
+	$(UV) pip install piper-tts || echo "  [skip] piper-tts install failed — TTS will use cloud providers instead"
 	@echo ""
 	@echo "==> Installing HyperFrames runtime (cache-warm via npx)..."
 	@echo "    Pulls the 'hyperframes' npm package into the local npx cache so the"
@@ -28,17 +32,24 @@ setup:
 	@echo "  Optional: run 'make hyperframes-doctor' to fully validate the HyperFrames runtime."
 	@echo "  Optional: run 'make hyperframes-warm' anytime to refresh the npx cache to the latest hyperframes version."
 
+# ---- Virtualenv ----
+
+# Create the uv-managed venv only if it's missing, so re-running install targets
+# never wipes already-installed packages.
+venv:
+	@test -d .venv || ( echo "==> Creating virtual environment with uv (.venv)..." && $(UV) venv )
+
 # ---- Individual installs ----
 
-install:
-	$(PYTHON) -m pip install -r requirements.txt
+install: venv
+	$(UV) pip install -r requirements.txt
 
-install-dev:
-	$(PYTHON) -m pip install -r requirements-dev.txt
+install-dev: venv
+	$(UV) pip install -r requirements-dev.txt
 
-install-gpu:
-	$(PYTHON) -m pip install -r requirements-gpu.txt
-	$(PYTHON) -m pip install diffusers transformers accelerate
+install-gpu: venv
+	$(UV) pip install -r requirements-gpu.txt
+	$(UV) pip install diffusers transformers accelerate
 
 # ---- Testing ----
 
